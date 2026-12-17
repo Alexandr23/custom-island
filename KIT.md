@@ -32,4 +32,5 @@ another CesiumJS app to reproduce the same drawings, DEM and imagery.
 - `tools/*.py` — regenerate shapes, DEM, imagery and this kit
 - `INTEGRATION.md` — step-by-step reuse in another Cesium project
 
+The demo does not call remote tile or terrain APIs (no Esri, no Cesium ion).
 Third-party satellite basemap and Cesium World Terrain are not redistributed.

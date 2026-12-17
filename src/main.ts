@@ -1,7 +1,6 @@
 import './style.css'
 import {
-  Cartesian3, Color, Ion, TileMapServiceImageryProvider, UrlTemplateImageryProvider, Viewer,
-  createWorldTerrainAsync,
+  Cartesian3, Color, Ion, TileMapServiceImageryProvider, Viewer,
 } from 'cesium'
 import {
   ChevronDown, Download, EyeOff, FileSpreadsheet, Globe, Layers, LocateFixed, Mountain,
@@ -74,21 +73,12 @@ async function setup() {
   }
   home()
   new ResizeObserver(() => { if (atHome) home() }).observe(canvas)
-  const fallback = await TileMapServiceImageryProvider.fromUrl('/cesium/Assets/Textures/NaturalEarthII/')
-  viewer.imageryLayers.addImageryProvider(fallback)
-  const satellite = viewer.imageryLayers.addImageryProvider(new UrlTemplateImageryProvider({
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    credit: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-    maximumLevel: 18,
-    enablePickFeatures: false,
-  }))
-  const token = import.meta.env.VITE_CESIUM_ION_TOKEN
-  if (token) Ion.defaultAccessToken = token
-  const world = token ? await createWorldTerrainAsync().catch(() => {
-    notice('World terrain unavailable. Using the local island DEM.')
-    return undefined
-  }) : undefined
-  await addIsland(viewer, root, data, world)
+  // Clear Cesium's bundled evaluation token so nothing can phone ion.cesium.com.
+  Ion.defaultAccessToken = ''
+  const basemap = await TileMapServiceImageryProvider.fromUrl('/cesium/Assets/Textures/NaturalEarthII/')
+  const basemapLayer = viewer.imageryLayers.addImageryProvider(basemap)
+  // Island DEM + imagery only — no Esri / Ion / other remote providers.
+  await addIsland(viewer, root, data)
   const country = await addCountryOverlay(viewer, root, data)
   const posts = await addBorderPosts(viewer, root)
   const coverage = await addCoverageOverlay(viewer, root)
@@ -142,8 +132,8 @@ async function setup() {
     viewer.entities.getById('coast')!.show = input('outline').checked
     scene.requestRender()
   }
-  input('satellite').onchange = () => {
-    satellite.show = input('satellite').checked
+  input('basemap').onchange = () => {
+    basemapLayer.show = input('basemap').checked
     scene.requestRender()
   }
   function relief() {

@@ -58,13 +58,16 @@ island/
 2. Expose Cesium’s `Assets`, `Workers`, `ThirdParty`, and `Widgets` at a URL
    your app can load (same idea as `vite.config.ts` in this repo with
    `CESIUM_BASE_URL`).
-3. Create a **3D** `Viewer` with a basemap underneath the island (satellite or
-   Natural Earth). The island imagery is a transparent regional overlay.
+3. Create a **3D** `Viewer` with a **local** basemap underneath the island
+   (e.g. Cesium’s bundled Natural Earth II). The island imagery is a
+   transparent regional overlay. For protected networks, do **not** add Esri,
+   Bing, OSM, or Cesium ion imagery/terrain — clear `Ion.defaultAccessToken`
+   so Cesium’s evaluation token cannot be used by accident.
 
 Example skeleton:
 
 ```ts
-import { Viewer, Color, Ion, createWorldTerrainAsync } from 'cesium'
+import { Viewer, Color, Ion, TileMapServiceImageryProvider } from 'cesium'
 import { loadIsland, addIsland } from './island'
 import { addCountryOverlay } from './countries'
 import { addBorderPosts } from './posts'
@@ -73,25 +76,22 @@ import { addThreatArrows } from './arrows'
 import { countryAt } from './flyover'
 
 const root = '/island' // URL path to your copied public/island folder
+Ion.defaultAccessToken = '' // no ion.cesium.com
 const viewer = new Viewer('map', {
+  baseLayer: false,
   baseLayerPicker: false,
+  geocoder: false,
   timeline: false,
   animation: false,
   scene3DOnly: true,
 })
 viewer.scene.globe.baseColor = Color.fromCssColorString('#09243b')
+viewer.imageryLayers.addImageryProvider(
+  await TileMapServiceImageryProvider.fromUrl('/cesium/Assets/Textures/NaturalEarthII/'),
+)
 
 const data = await loadIsland(root)
-
-// Optional: real world terrain outside the island (needs a Cesium ion token)
-let world
-const token = import.meta.env.VITE_CESIUM_ION_TOKEN
-if (token) {
-  Ion.defaultAccessToken = token
-  world = await createWorldTerrainAsync().catch(() => undefined)
-}
-
-const layers = await addIsland(viewer, root, data, world)
+const layers = await addIsland(viewer, root, data) // local DEM + imagery only
 viewer.scene.verticalExaggeration = 3 // use 1 for true scale
 ```
 

@@ -1,9 +1,10 @@
 # Terrascope · Aurelia Island
 
 The island is fictional. Its shoreline, elevation and satellite-style surface are
-generated together. Surrounding real-world imagery streams from Esri World
-Imagery, with Cesium's bundled Natural Earth II underneath. No map key is
-required to see the island.
+generated together. The demo runs fully offline after `npm ci`: local DEM,
+local island imagery, and Cesium’s bundled Natural Earth II basemap. No map
+key is required, and the app does not call Esri, Cesium ion, or other remote
+tile services.
 
 ## Run
 
@@ -18,10 +19,10 @@ npm run dev
 world-provider delegation, raster MBTiles and flyover. `npm run build` produces a static site in `dist/`
 for serving at the origin root. Serve via HTTP, not `file://`.
 
-The default provider serves the island and zero elevation everywhere else. For
-real relief beyond the island, set `VITE_CESIUM_ION_TOKEN` in `.env.local`
-to a browser-scoped Cesium ion token with World Terrain access and restart
-Vite. This value is embedded in the client bundle. The kit excludes `.env.local`.
+The default provider serves the island DEM and zero elevation everywhere else.
+Remote world terrain and satellite basemaps are intentionally disabled so a
+protected / air-gapped network sees no outbound map traffic. Cesium’s bundled
+default ion access token is cleared at startup.
 
 ## Change the island
 
