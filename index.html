@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#071b2c">
+    <title>Aurelia Island · Terrascope</title>
+    <link rel="icon" href="/contour.svg">
+  </head>
+  <body>
+    <main id="map" aria-label="Interactive 3D globe"></main>
+    <header>
+      <div class="tools">
+        <button class="glass" id="layers" aria-label="Layers" aria-controls="layers-menu" aria-expanded="false">
+          <i data-lucide="layers"></i><span>Layers</span>
+        </button>
+        <button class="glass" id="export" aria-label="Export" aria-controls="export-menu" aria-expanded="false">
+          <i data-lucide="download"></i><span>Export</span><i class="chevron" data-lucide="chevron-down"></i>
+        </button>
+        <section class="panel" id="layers-menu" hidden>
+          <h2>Map layers</h2>
+          <label><i data-lucide="globe"></i>Satellite imagery<input type="checkbox" id="satellite" checked></label>
+          <label><i data-lucide="pentagon"></i>Island perimeter<input type="checkbox" id="outline"></label>
+          <label><i data-lucide="layers"></i>Our country<input type="checkbox" id="country"></label>
+          <label><i data-lucide="locate-fixed"></i>Border posts<input type="checkbox" id="posts"></label>
+          <label><i data-lucide="scan"></i>Post coverage<input type="checkbox" id="coverage"></label>
+          <label><i data-lucide="locate-fixed"></i>Threat arrows<input type="checkbox" id="arrows"></label>
+          <div class="terrain">
+            <label for="relief">Terrain exaggeration<output id="factor"></output></label>
+            <input type="range" min="1" max="6" step=".25" value="3" id="relief">
+          </div>
+        </section>
+        <section class="panel" id="export-menu" hidden>
+          <h2>Export island</h2>
+          <a href="/island/perimeter.geojson" download><i data-lucide="pentagon"></i>Perimeter <small>GeoJSON</small></a>
+          <a href="/island/countries.geojson" download><i data-lucide="layers"></i>Both countries <small>GeoJSON</small></a>
+          <a href="/island/us.geojson" download><i data-lucide="pentagon"></i>Us <small>GeoJSON</small></a>
+          <a href="/island/enemy.geojson" download><i data-lucide="pentagon"></i>Enemy <small>GeoJSON</small></a>
+          <a href="/island/us-posts.geojson" download><i data-lucide="locate-fixed"></i>Border posts <small>GeoJSON</small></a>
+          <a href="/island/coverage.geojson" download><i data-lucide="scan"></i>Post coverage <small>GeoJSON</small></a>
+          <a href="/island/arrows.geojson" download><i data-lucide="locate-fixed"></i>Threat arrows <small>GeoJSON</small></a>
+          <button id="csv"><i data-lucide="file-spreadsheet"></i>Coordinates <small>CSV</small></button>
+          <a href="/island/imagery.mbtiles" download><i data-lucide="layers"></i>Imagery <small>MBTiles</small></a>
+          <a href="/island/terrain.mbtiles" download><i data-lucide="mountain"></i>Terrain-RGB <small>MBTiles</small></a>
+          <a href="/island-kit.zip" download><i data-lucide="package"></i>Island kit <small>ZIP</small></a>
+          <p>Kit includes both countries, raster archives, Cesium tiles, perimeter, settings and code.</p>
+        </section>
+      </div>
+    </header>
+    <button id="play" disabled><i data-lucide="play"></i>Play flyover<span id="duration"></span></button>
+    <div id="player" class="panel" hidden>
+      <button id="pause" aria-label="Pause flyover"><i data-lucide="pause"></i></button>
+      <span id="stage"></span>
+      <input type="range" aria-label="Flyover position" id="time" min="0" step=".01">
+      <span id="clock"></span>
+      <button id="hide" title="Hide controls (H)" aria-label="Hide controls"><i data-lucide="eye-off"></i></button>
+      <button id="stop" title="Stop flyover (Esc)" aria-label="Stop flyover"><i data-lucide="x"></i></button>
+    </div>
+    <div role="status" id="notice" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+@import '@fontsource-variable/inter/index.css';
+@import 'cesium/Build/Cesium/Widgets/widgets.css';
+
+:root {
+  color-scheme: dark;
+  --mint: #76efd2;
+  --muted: #b8cad6;
+  --line: #d1ecff2b;
+  --edge: clamp(22px, 3.15vw, 62px);
+  font: 14px 'Inter Variable', sans-serif;
+  color: #f5faff;
+  background: #071b2c;
+}
+* { box-sizing: border-box }
+body { margin: 0; overflow: hidden }
+button, input, a { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+button, a {
+  background: none; border: 0; padding: 0; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background .16s, color .16s, box-shadow .16s;
+}
+button:disabled { cursor: wait }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px }
+[hidden] { display: none !important }
+.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none }
+#map { position: fixed; inset: 0 }
+#map .cesium-viewer-bottom { display: none }
+#threat-arrows {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; display: none;
+}
+#threat-arrows.is-on { display: block }
+#threat-arrows polygon { stroke: none }
+header {
+  position: fixed; top: clamp(22px, 4vh, 48px); right: var(--edge); z-index: 3;
+  pointer-events: none;
+}
+.tools { display: flex; align-items: center; gap: 10px; pointer-events: auto; position: relative }
+.glass, .panel, #notice {
+  background: #081c2cc9; border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #0001; backdrop-filter: blur(18px);
+}
+.glass { border-radius: 12px; font-weight: 510; height: 44px; padding: 0 16px }
+.chevron { width: 14px; margin-left: 1px }
+button.glass:hover, button[aria-expanded=true] { background: #214157e8 }
+.panel { border-radius: 17px; background: #071c2cf5; box-shadow: 0 16px 56px #0004 }
+.tools .panel {
+  position: absolute; top: 56px; right: 0; width: 275px; padding: 18px;
+  max-height: calc(100dvh - 120px); overflow-y: auto;
+}
+h2 { margin: 0 0 10px; font-size: 16px; letter-spacing: -.35px }
+.panel label, #export-menu :is(a,button) {
+  display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer;
+}
+.panel label svg, #export-menu svg { color: var(--muted) }
+.panel small, .panel input, .panel output { margin-left: auto }
+.panel output { color: var(--mint) }
+.panel small, .panel p { color: var(--muted); font-size: 12px }
+#export-menu :is(a,button) { width: 100% }
+#export-menu :is(a,button):hover, #player button:hover { color: var(--mint) }
+.terrain, .panel p { border-top: 1px solid var(--line); margin: 8px 0 0; line-height: 1.5 }
+.panel p { padding-top: 12px }
+input[type=checkbox] {
+  appearance: none; height: 21px; width: 36px; background: #486074; border-radius: 15px;
+  padding: 3px; margin-block: 0; margin-right: 0;
+}
+input[type=checkbox]::before { content: ""; display: block; background: white; border-radius: 50%; width: 15px; height: 15px }
+input[type=checkbox]:checked { background: var(--mint) }
+input[type=checkbox]:checked::before { transform: translateX(15px); background: #08202e }
+input[type=range] { accent-color: var(--mint); width: 100%; height: 5px }
+#play {
+  position: fixed; z-index: 4; bottom: 34px; left: 50%; transform: translateX(-50%);
+  background: var(--mint); color: #052a30; border-radius: 99px; padding: 0 25px;
+  height: 54px; font-weight: 660; font-size: 15px; gap: 11px; letter-spacing: -.25px;
+  box-shadow: 0 4px 22px #00201d38;
+}
+#play:hover { background: #a0fbe5; box-shadow: 0 3px 26px #62ffe332 }
+#play svg, #pause svg { fill: currentColor; width: 17px }
+#play span { margin-left: 6px; padding-left: 17px; border-left: 1px solid #052a3052; font-weight: 540; font-size: 13px }
+#notice, #player { position: fixed; z-index: 4; bottom: 34px; left: 50%; transform: translateX(-50%) }
+#notice { padding: 13px 20px; border-radius: 12px; max-width: 90vw; width: max-content }
+#player {
+  display: flex; align-items: center; padding: 12px 17px; gap: 14px;
+  width: min(600px,95vw); font-size: 13px;
+}
+#player button { padding: 5px }
+#player input { min-width: 36px; flex: 1 }
+#stage { min-width: 80px }
+#clock { font-variant-numeric: tabular-nums }
+body.tour :is(header, #play), body.clean #player { display: none }
+
+@media (max-width: 760px) {
+  .tools { gap: 7px }
+  .tools > .glass { width: 38px; height: 38px; padding: 0; border-radius: 10px }
+  .tools > .glass :is(span,.chevron) { display: none }
+  .tools .panel { top: 50px }
+  #play { height: 47px; padding: 0 20px; font-size: 14px }
+  #player { gap: 5px; font-size: 11px; padding-inline: 9px }
+  #stage { display: none }
+}
+@media (max-height: 520px) {
+  .tools .panel { max-height: 68vh; overflow-y: auto }
+}
