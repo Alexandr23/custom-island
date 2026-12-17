@@ -62,15 +62,14 @@ test('us border posts sit just inside the country near 40 km spacing', () => {
   assert.ok(posts.features.length > 10)
   assert.equal(posts.properties.count, posts.features.length)
   assert.equal(posts.properties.insetKm, 8)
-  assert.ok(Math.abs(posts.properties.spacingKm - 40) < .5)
+  assert.equal(posts.properties.spacingKm, 40)
+  assert.equal(posts.properties.minSeparationKm, 28)
   const rad = Math.PI/180
   const lat0 = data.center[1] * rad
   const e2 = 6.69437999014e-3
   const denom = 1 - e2 * Math.sin(lat0)**2
   const kx = rad * 6378.137 * Math.cos(lat0) / Math.sqrt(denom)
   const ky = rad * 6378.137 * (1-e2) / denom**1.5
-  const step = posts.properties.lengthKm / posts.features.length
-  assert.ok(Math.abs(step - 40) < .5)
   const ring = us.slice(0, -1)
   const inside = ([x,y]) => {
     let hits = 0
@@ -81,10 +80,17 @@ test('us border posts sit just inside the country near 40 km spacing', () => {
     }
     return hits % 2 === 1
   }
+  const points = posts.features.map(f => f.geometry.coordinates)
+  for (let i=0; i<points.length; i++) {
+    for (let j=i+1; j<points.length; j++) {
+      const d = Math.hypot((points[i][0]-points[j][0])*kx, (points[i][1]-points[j][1])*ky)
+      assert.ok(d >= 28 - 1e-6, `posts ${i}-${j} only ${d.toFixed(2)} km apart`)
+    }
+  }
   for (let i=0; i<posts.features.length; i++) {
     const feature = posts.features[i]
     const point = feature.geometry.coordinates
-    assert.ok(Math.abs(feature.properties.distanceKm - i*step) < .002)
+    assert.equal(feature.properties.index, i)
     assert.equal(feature.properties.color, '#00ffff')
     assert.ok(inside(point), `post ${i} outside`)
     let best = Infinity

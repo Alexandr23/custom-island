@@ -75,13 +75,18 @@ def overlay(ring, meta):
     Image.fromarray(mask).save(OUT/"country-mask.png")
 
 
-def posts(ring, spacing_km=40, inset_km=8):
-    """Even samples just inside the closed border, near spacing_km apart."""
+def posts(ring, spacing_km=40, inset_km=8, min_separation_km=28):
+    """Even samples just inside the closed border, near spacing_km apart.
+
+    Path spacing alone collapses across fjords, so keep only posts that stay
+    at least min_separation_km apart in straight-line kilometres.
+    """
     path = ring if not np.allclose(ring[0], ring[-1]) else ring[:-1]
     edges = np.diff(np.vstack([path, path[:1]]), axis=0)
     lengths = np.linalg.norm(edges * [kx, ky], axis=1)
     total = float(lengths.sum())
-    count = max(1, round(total / spacing_km))
+    # Oversample the ring, then cull by Euclidean separation.
+    count = max(1, round(total / (spacing_km * .55)))
     step = total / count
     cumulative = np.r_[0, np.cumsum(lengths)]
 
@@ -96,9 +101,8 @@ def posts(ring, spacing_km=40, inset_km=8):
     ImageDraw.Draw(mask).polygon(list(map(tuple, xy.astype(int))), fill=1)
     field = nd.distance_transform_edt(np.asarray(mask)) / px
     height, width = field.shape
-    features = []
-    for index in range(count):
-        target = index * step
+
+    def inland_at(target):
         segment = int(np.searchsorted(cumulative, target, side="right") - 1)
         segment = min(segment, len(path) - 1)
         span = lengths[segment] or 1
@@ -145,12 +149,32 @@ def posts(ring, spacing_km=40, inset_km=8):
                     break
             point = np.array([west + (pc + .5) / (kx * px), north - (pr + .5) / (ky * px)])
             distance = float(field[pr, pc])
+        return point, distance, target
+
+    def far_enough(point, kept):
+        for other, _, _ in kept:
+            if np.linalg.norm((point - other) * [kx, ky]) < min_separation_km:
+                return False
+        return True
+
+    kept = []
+    for index in range(count):
+        point, distance, target = inland_at(index * step)
+        if far_enough(point, kept):
+            kept.append((point, distance, target))
+
+    # Drop the last post if it crowds the first across the ring join.
+    while len(kept) > 1 and not far_enough(kept[-1][0], kept[:1]):
+        kept.pop()
+
+    features = []
+    for index, (point, distance, target) in enumerate(kept):
         features.append(dict(
             type="Feature",
             id=index,
             properties=dict(
                 index=index,
-                spacingKm=round(step, 3),
+                spacingKm=round(spacing_km, 3),
                 distanceKm=round(target, 3),
                 insetKm=round(distance, 3),
                 color="#00ffff",
@@ -160,12 +184,19 @@ def posts(ring, spacing_km=40, inset_km=8):
     collection = dict(
         type="FeatureCollection",
         properties=dict(
-            spacingKm=spacing_km, insetKm=inset_km, count=count, lengthKm=round(total, 3),
+            spacingKm=spacing_km,
+            minSeparationKm=min_separation_km,
+            insetKm=inset_km,
+            count=len(features),
+            lengthKm=round(total, 3),
         ),
         features=features,
     )
     (OUT/"us-posts.geojson").write_text(json.dumps(collection, separators=(",",":")))
-    print(f"us posts: {count} @ {step:.2f} km, inset ~{inset_km} km")
+    print(
+        f"us posts: {len(features)} @ ~{spacing_km} km path / "
+        f">={min_separation_km} km apart, inset ~{inset_km} km"
+    )
     return collection
 
 
